@@ -1,0 +1,7 @@
+.git
+.env
+.env.local
+secrets/
+**/node_modules/
+**/dist/
+resolved-prod.yml

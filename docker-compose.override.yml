@@ -1,0 +1,16 @@
+services:
+  nginx:
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:80"
+
+  backend_1:
+    volumes:
+      - ./backend/src:/app/src
+
+  backend_2:
+    volumes:
+      - ./backend/src:/app/src
+
+  worker:
+    volumes:
+      - ./worker/src:/app/src
