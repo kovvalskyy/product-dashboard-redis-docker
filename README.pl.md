@@ -6,6 +6,10 @@ Panel do przeglądania i dodawania produktów oraz sprawdzania statystyk. Cało�
 
 ![Statystyki z liczbą produktów, identyfikatorem instancji backendu i czasem pracy](docs/screenshots/statistics.png)
 
+## Kontekst i wkład
+
+Projekt uczelniany z konteneryzacji aplikacji. Wkład autora obejmował panel i API produktów, pamięć podręczną Redis, worker zdarzeń oraz konfigurację Docker Compose i routingu Nginx dla dwóch instancji API.
+
 ## Co robi aplikacja
 
 - Wyświetla listę produktów i zapisuje nowe pozycje w PostgreSQL.

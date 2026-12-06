@@ -6,6 +6,10 @@ A dashboard for browsing and adding products and viewing statistics. Docker Comp
 
 ![Dashboard statistics showing the product count, backend instance, and uptime](docs/screenshots/statistics.png)
 
+## Context and contribution
+
+University coursework project on containerized applications. The author built the product dashboard and API, added the Redis cache and event worker, and configured Docker Compose and Nginx routing for two API instances.
+
 ## Features
 
 - Lists products and stores new entries in PostgreSQL.
