@@ -54,6 +54,16 @@ Otwórz [http://127.0.0.1:8080](http://127.0.0.1:8080/) lub użyj portu ustawion
 docker compose logs worker
 ```
 
+## Testy
+
+Uruchom test integracyjny w katalogu projektu z zainstalowanymi Node.js i Docker Compose.
+
+```powershell
+node --test test/dashboard.test.mjs
+```
+
+Test buduje i uruchamia osobny zestaw Compose na tymczasowym porcie. Sprawdza trwały zapis produktu, unieważnienie bufora, odbiór zdarzenia przez worker oraz działanie na PostgreSQL po zatrzymaniu Redis. Po zakończeniu usuwa testowe kontenery i wolumeny.
+
 ## Dodatkowa konfiguracja
 
 Podczas awarii Redis zapis produktów i odczyt statystyk nadal korzystają z PostgreSQL. API loguje nieudaną publikację zdarzenia. Worker przetwarza zdarzenia, które trafiły do kolejki Redis.

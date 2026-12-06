@@ -54,6 +54,16 @@ Open the dashboard at the default address or on the port specified by `APP_PORT`
 docker compose logs worker
 ```
 
+## Tests
+
+Run the integration test from the project directory with Node.js and Docker Compose.
+
+```powershell
+node --test test/dashboard.test.mjs
+```
+
+The test builds and starts a separate Compose stack on a temporary port. It verifies product persistence, cache invalidation, delivery of the product event to the worker, and PostgreSQL fallback when Redis is stopped. It removes its containers and data volumes after the run.
+
 ## Configuration
 
 During a Redis outage, the API can still save products and calculate statistics in PostgreSQL. It logs failed attempts to publish events. The worker processes events that reach the Redis queue.
