@@ -1,26 +1,28 @@
 # Product Dashboard
 
-Panel do przeglądania i dodawania produktów oraz sprawdzania statystyk. Całość działa w Docker Compose z dwiema instancjami API i osobnym procesem do odbierania zdarzeń.
+[Polski](README.pl.md)
 
-![Statystyki z liczbą produktów, identyfikatorem instancji backendu i czasem pracy](docs/screenshots/statistics.png)
+A dashboard for browsing and adding products and viewing statistics. Docker Compose runs two API instances and a separate worker that consumes events.
 
-## Co robi aplikacja
+![Dashboard statistics showing the product count, backend instance, and uptime](docs/screenshots/statistics.png)
 
-- Wyświetla listę produktów i zapisuje nowe pozycje w PostgreSQL.
-- Pokazuje liczbę produktów oraz dane instancji API, która przygotowała statystyki. Redis przechowuje wynik tymczasowo.
-- Po zapisaniu produktu unieważnia zapisane statystyki i publikuje zdarzenie `item_created` do kolejki Redis. Osobny worker odbiera zdarzenie i zapisuje je w logu.
-- Rozdziela ruch HTTP między dwie instancje backendu za pośrednictwem Nginx. Docker przydziela adresy w osobnych sieciach, a Nginx wyszukuje backendy po nazwach usług.
+## Features
 
-## Technologie
+- Lists products and stores new entries in PostgreSQL.
+- Shows the product count and identifies the API instance that generated the statistics. Redis caches the result.
+- Invalidates cached statistics after a product is saved and pushes an `item_created` event into a Redis queue. A separate worker consumes and logs the event.
+- Routes HTTP traffic across two backend instances through Nginx. Docker assigns addresses on separate networks and Nginx resolves the backend services by name.
 
-- **React, React Router i Vite** obsługują interfejs.
-- **Node.js i Express** realizują API, a **PostgreSQL** przechowuje produkty.
-- **Redis** pełni rolę pamięci podręcznej statystyk i kolejki zdarzeń.
-- **Nginx i Docker Compose** łączą frontend, dwie instancje API, worker i usługi danych.
+## Technology
 
-## Uruchomienie lokalne
+- **React, React Router, and Vite** power the frontend.
+- **Node.js and Express** serve the API. **PostgreSQL** stores products.
+- **Redis** acts as both a statistics cache and an event queue.
+- **Nginx and Docker Compose** connect the frontend, both API instances, the worker, and the data services.
 
-Potrzebujesz Dockera z Docker Compose. Otwórz PowerShell w katalogu projektu.
+## Run locally
+
+You need Docker with Docker Compose. Open PowerShell in the project directory.
 
 ```powershell
 Copy-Item .env.example .env
@@ -28,7 +30,7 @@ Copy-Item secrets/db_user.txt.example secrets/db_user.txt
 Copy-Item secrets/db_password.txt.example secrets/db_password.txt
 ```
 
-Wpisz własne hasło w `secrets/db_password.txt`. Pliki z nazwą użytkownika i hasłem zapisz jako pojedyncze linie w UTF-8 bez BOM z zakończeniami LF. Domyślnie strona jest dostępna na porcie `8080`. Port strony zmienisz ustawieniem `APP_PORT` w `.env`. W sieci Compose Nginx łączy się z API na porcie `3000`.
+Set your own password in `secrets/db_password.txt`. Save the database username and password files as single lines in UTF-8 without a BOM and with LF line endings. The site uses port `8080` by default. Set `APP_PORT` in `.env` to change it. Within the Compose network, Nginx connects to the API on port `3000`.
 
 ```powershell
 docker compose config --quiet
@@ -36,23 +38,23 @@ docker compose up -d --build
 docker compose ps
 ```
 
-Otwórz [http://127.0.0.1:8080](http://127.0.0.1:8080/) lub użyj portu ustawionego w `APP_PORT`. PostgreSQL jest dostępny dla usług w sieci Compose.
+Open the dashboard at the default address or on the port specified by `APP_PORT`. PostgreSQL is accessible to services on the Compose network. [Open the dashboard](http://127.0.0.1:8080/)
 
-## Scenariusz demo
+## Demo
 
-1. Otwórz zakładkę **Products**, dodaj pozycję testową i sprawdź, czy pojawiła się na liście.
-2. Otwórz zakładkę **Stats**. Sprawdź liczbę produktów i identyfikator instancji API.
-3. W logu workera odszukaj zdarzenie `item_created` dotyczące dodanego produktu.
+1. Open **Products**, add a sample product, and check that it appears in the list.
+2. Open **Stats** and check the product count and API instance ID.
+3. Look for the product's `item_created` event in the worker logs.
 
 ```powershell
 docker compose logs worker
 ```
 
-## Dodatkowa konfiguracja
+## Configuration
 
-Podczas awarii Redis zapis produktów i odczyt statystyk nadal korzystają z PostgreSQL. API loguje nieudaną publikację zdarzenia. Worker przetwarza zdarzenia, które trafiły do kolejki Redis.
+During a Redis outage, the API can still save products and calculate statistics in PostgreSQL. It logs failed attempts to publish events. The worker processes events that reach the Redis queue.
 
-- `.env.common` zawiera ustawienia wspólne dla kontenerów. Opcjonalny `.env.local` pozwala je nadpisać. Wzór znajduje się w `.env.local.example`.
-- `docker-compose.override.yml` jest ładowany w trybie lokalnym i udostępnia stronę tylko na komputerze z Dockerem. `docker-compose.prod.yml` zawiera osobne ustawienia zasobów i logowania. Użycie pliku produkcyjnego razem z bazowym, bez pliku lokalnego, wymaga osobnego sposobu udostępnienia strony.
-- Profil `debug` udostępnia lokalnie Adminer na porcie `8081` i pgAdmin na porcie `5050`. Uruchom go poleceniem `docker compose --profile debug up -d adminer pgadmin`.
-- `docker compose down` zatrzymuje usługi i zachowuje dane PostgreSQL oraz Redis w wolumenach.
+- `.env.common` provides shared container settings. An optional `.env.local` can override them. Use `.env.local.example` as a template.
+- Docker Compose loads `docker-compose.override.yml` for local runs, exposing the site only on the Docker host. `docker-compose.prod.yml` defines separate resource limits and logging settings. Using the production file with the base file requires a separate way to expose the site.
+- The `debug` profile exposes Adminer on port `8081` and pgAdmin on port `5050`. Run `docker compose --profile debug up -d adminer pgadmin` to start them.
+- `docker compose down` stops the services and preserves PostgreSQL and Redis data in their volumes.
